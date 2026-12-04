@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>พัดลม V100 — ติดตั้ง/อัปเดตเฟิร์มแวร์ + API</title>
+<meta name="robots" content="noindex">
+<script type="module" src="https://unpkg.com/esp-web-tools@10.0.1/dist/web/install-button.js?module"></script>
+<style>
+:root{--bg:#0f1216;--card:#181d24;--line:#262d37;--tx:#e8edf3;--mut:#8b96a5;--ok:#3ccf7d;--warn:#f2b33d;--bad:#ff5a52;--acc:#4da3ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 system-ui,"Noto Sans Thai",sans-serif}
+main{max-width:860px;margin:0 auto;padding:18px 14px 48px}
+h1{font-size:22px;margin:4px 0 2px}h2{font-size:17px;margin:0 0 10px}h3{font-size:14px;margin:16px 0 6px;color:var(--mut)}
+.sub{color:var(--mut);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.num{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#04111f;font:700 12px system-ui;margin-right:8px;vertical-align:1px}
+ol{margin:6px 0 12px;padding-left:22px}li{margin:3px 0}
+.mut{color:var(--mut);font-size:13px}.warn{color:var(--warn)}
+.btn,esp-web-install-button button{display:inline-block;background:var(--acc);color:#04111f;border:0;border-radius:10px;padding:12px 18px;font:700 15px system-ui,"Noto Sans Thai",sans-serif;cursor:pointer;text-decoration:none}
+.btn.sec{background:var(--line);color:var(--tx)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+pre,code{font:13px/1.5 ui-monospace,Menlo,Consolas,monospace}
+pre{background:#0c0f13;border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto;margin:6px 0;white-space:pre}
+code{background:#0c0f13;border-radius:5px;padding:1px 5px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:600}
+td:first-child{white-space:nowrap}
+.tag{display:inline-block;font:700 11px ui-monospace,monospace;padding:1px 6px;border-radius:5px;margin-right:6px}.get{background:#17402a;color:var(--ok)}.post{background:#1b3150;color:var(--acc)}
+.note{background:#2a2414;border:1px solid #4a3a14;border-radius:8px;padding:8px 12px;font-size:14px;margin:8px 0}
+.sha{word-break:break-all;font:12px ui-monospace,monospace;color:var(--mut)}
+@media(max-width:560px){td:first-child{white-space:normal}}
+</style>
+</head>
+<body><main>
+<h1>ตัวคุมพัดลม V100</h1>
+<p class="sub">เฟิร์มแวร์ล่าสุด <b id="ver">v1.0.8</b> · ESP32 DevKitC 38 ขา · โมดูล BSS138 · พัดลม Delta PFR0912XHE ×3</p>
+
+<div class="card">
+<h2><span class="num">1</span>ติดตั้งผ่านสาย USB <span class="mut">(ครั้งแรก หรือเข้าหน้าเว็บบอร์ดไม่ได้)</span></h2>
+<ol>
+<li><b>ปิดไฟ 12 V (PSU) ก่อน</b> แล้วเสียบสาย USB จาก ESP32 เข้าคอม</li>
+<li>ใช้ <b>Chrome หรือ Edge บนคอม</b> (มือถือ/Safari/Firefox ใช้ไม่ได้)</li>
+<li>กดปุ่มด้านล่าง → เลือกพอร์ต (CP210x / CH340 / USB Serial) → <b>Connect</b> → <b>Install</b> รอ ~1 นาที</li>
+<li>เสร็จแล้ว ถอด USB → เปิด 12 V → พัดลมหยุดรอคำสั่ง → ต่อ Wi-Fi <code>V100Fan-XXXX</code> ด้วยมือถือ → เปิด <code>http://192.168.4.1</code> ตั้ง Wi-Fi บ้าน</li>
+</ol>
+<div class="row">
+<esp-web-install-button manifest="manifest.json">
+  <button slot="activate">ติดตั้งเฟิร์มแวร์ v1.0.8 ลงบอร์ด</button>
+  <span slot="unsupported" class="warn">เบราว์เซอร์นี้ต่อ USB ไม่ได้ — เปิดหน้านี้ด้วย Chrome หรือ Edge บนคอม</span>
+  <span slot="not-allowed" class="warn">ต้องเปิดผ่าน https — เปิดลิงก์นี้ใหม่จากแถบที่อยู่</span>
+</esp-web-install-button>
+<a class="btn sec" href="fw/fanctl-1.0.8-factory.bin">ดาวน์โหลด factory.bin</a>
+</div>
+<p class="mut">ติดตั้งผ่าน USB = ล้างค่าเดิมทั้งหมด (Wi-Fi ต้องตั้งใหม่) · ถ้าเชื่อมต่อไม่ติด: กดปุ่ม BOOT บนบอร์ดค้างไว้ตอนกด Connect · ไม่เจอพอร์ต = ลงไดรเวอร์ CP210x หรือ CH340 ตามชิปบนบอร์ด</p>
+</div>
+
+<div class="card">
+<h2><span class="num">2</span>อัปเดตทาง Wi-Fi <span class="mut">(ไม่ต้องถอดบอร์ด ค่าที่ตั้งไว้อยู่ครบ)</span></h2>
+<ol>
+<li>ดาวน์โหลดไฟล์ → <a class="btn" style="padding:7px 12px;font-size:14px" href="fw/fanctl-1.0.8-ota.bin">fanctl-1.0.8-ota.bin</a></li>
+<li>เปิดหน้าบอร์ด <code>http://v100fan.local</code> (หรือ IP ของบอร์ด) → การ์ด <b>อัปเดตเฟิร์มแวร์</b> → เลือกไฟล์ → <b>อัปโหลด .bin</b> → มีแถบ % → บอร์ดรีบูตเองแล้วขึ้นเวอร์ชันใหม่</li>
+<li>หรือสั่งจากคอม: <pre>curl -F fw=@fanctl-1.0.8-ota.bin http://v100fan.local/api/update</pre></li>
+</ol>
+<p class="mut">ไฟล์ -factory.bin ก็อัปโหลดทาง Wi-Fi ได้ (บอร์ดตัดส่วนหัวทิ้งเอง) · เวอร์ชันเก่ากว่า 1.0.8 ใช้ได้เฉพาะไฟล์ -ota.bin ผ่านหน้าเว็บบอร์ด · ระหว่างรีบูตพัดลมอาจหมุนแรง 1–2 วินาที แล้วกลับโหมดเดิม</p>
+</div>
+
+<div class="card">
+<h2><span class="num">3</span>สั่งผ่าน API</h2>
+<p>บอร์ดรับคำสั่ง HTTP ในวง LAN เดียวกัน ที่ <code>http://v100fan.local</code> หรือ IP ของบอร์ด · ส่งแบบ form (<code>-d</code>), query string (<code>?speed=60</code>) หรือ JSON ก็ได้ · ตอบกลับเป็น JSON</p>
+<table>
+<tr><th>คำสั่ง</th><th>ทำอะไร</th></tr>
+<tr><td><span class="tag get">GET</span><code>/api/fan</code></td><td>ดูสถานะพัดลม (โหมด, ความเร็วที่ตั้ง, % ที่จ่ายอยู่, อุณหภูมิ)</td></tr>
+<tr><td><span class="tag post">POST</span><code>/api/fan</code> <code>speed=60</code></td><td>ตั้งความเร็วเอง 0–100 % · <code>speed=0</code> = ปิด</td></tr>
+<tr><td><span class="tag post">POST</span><code>/api/fan</code> <code>mode=auto</code></td><td>อัตโนมัติตาม GPU ที่ร้อนสุด · ใส่ <code>target=70</code> เพื่อตั้งเป้า °C (30–90)</td></tr>
+<tr><td><span class="tag post">POST</span><code>/api/fan</code> <code>mode=off</code></td><td>ปิด พัดลมหยุด (ถ้า GPU ร้อนเกิน 85 °C บอร์ดเปิดเต็มเอง ปิดข้อนี้ได้ในหน้าตั้งค่า)</td></tr>
+<tr><td><span class="tag get">GET</span><code>/api/state</code></td><td>ข้อมูลทั้งหมด: อุณหภูมิ GPU ทุกการ์ด, % พัดลม, ค่าตั้ง, Wi-Fi</td></tr>
+<tr><td><span class="tag post">POST</span><code>/api/set</code></td><td>แก้ค่าตั้ง (ชื่อเดียวกับใน <code>cfg</code> ของ /api/state เช่น <code>panicGpu=85</code>, <code>minDuty=25</code>)</td></tr>
+<tr><td><span class="tag post">POST</span><code>/api/temps</code></td><td>rig ส่งอุณหภูมิ GPU มา (<code>t=61,64,59,66</code>) — สคริปต์ rig_temps.py ทำให้อยู่แล้ว</td></tr>
+<tr><td><span class="tag post">POST</span><code>/api/update</code></td><td>อัปโหลดเฟิร์มแวร์ .bin (multipart) แล้วรีบูต</td></tr>
+<tr><td><span class="tag post">POST</span><code>/api/reboot</code></td><td>รีบูตบอร์ด (กลับมาโหมดเดิม)</td></tr>
+<tr><td><span class="tag get">GET</span><code>/api</code></td><td>รายการคำสั่งทั้งหมด (JSON)</td></tr>
+</table>
+
+<h3>ตัวอย่าง curl</h3>
+<pre>curl http://v100fan.local/api/fan                       # ดูสถานะ
+curl -d speed=60 http://v100fan.local/api/fan           # ตั้งเอง 60%
+curl -d mode=auto -d target=70 http://v100fan.local/api/fan
+curl -d mode=off http://v100fan.local/api/fan           # ปิด
+curl "http://v100fan.local/api/fan?speed=80"            # แบบ GET ก็ได้
+curl -H "Content-Type: application/json" -d '{"mode":"manual","speed":60}' http://v100fan.local/api/fan</pre>
+
+<h3>ตอบกลับ</h3>
+<pre>{"ok":true,"mode":"manual","speed":60,"target":70,"duty":60,"src":"manual","temp":63.5,"panic":false}</pre>
+<p class="mut"><code>duty</code> = % ที่พัดลมได้อยู่ตอนนี้ (เปลี่ยนตามคำสั่งภายใน 1 วินาที) · ผิดรูปแบบ → HTTP 400 + <code>"error"</code></p>
+
+<h3>Python</h3>
+<pre>import json, urllib.request, urllib.parse
+FAN = "http://v100fan.local"
+def fan(**kw):   # fan(speed=60) · fan(mode="auto", target=70) · fan(mode="off") · fan()
+    data = urllib.parse.urlencode(kw).encode() if kw else None
+    return json.load(urllib.request.urlopen(FAN + "/api/fan", data, timeout=5))
+print(fan(speed=60))</pre>
+<div class="note">ไม่มีรหัสผ่าน (เหมือนหน้าเว็บบอร์ด) ใครอยู่ Wi-Fi เดียวกันสั่งได้ · อย่าเปิดพอร์ตบอร์ดออกอินเทอร์เน็ต</div>
+</div>
+
+<div class="card">
+<h2>ไฟล์</h2>
+<table>
+<tr><td><a href="fw/fanctl-1.0.8-factory.bin">fanctl-1.0.8-factory.bin</a></td><td>ลงผ่าน USB ที่ address 0x0 (ปุ่มข้อ 1 ใช้ตัวนี้)<div class="sha" id="sha-f"></div></td></tr>
+<tr><td><a href="fw/fanctl-1.0.8-ota.bin">fanctl-1.0.8-ota.bin</a></td><td>อัปเดตทาง Wi-Fi<div class="sha" id="sha-o"></div></td></tr>
+<tr><td><a href="fw/rig_temps.py">rig_temps.py</a></td><td>สคริปต์ฝั่ง rig ส่งอุณหภูมิ GPU (nvidia-smi) ทุก 2 วิ</td></tr>
+</table>
+<h3>มีอะไรใหม่ใน 1.0.8</h3>
+<p class="mut" style="margin:0">API <code>/api/fan</code> (speed / mode / target) · อัปโหลดเฟิร์มแวร์ผ่าน <code>/api/update</code> รับได้ทั้ง ota และ factory · หน้าอัปโหลดในบอร์ดมีแถบ % และบอกเวอร์ชันหลังรีบูต · การคุมพัดลมเหมือน 1.0.7 ทุกอย่าง (เปิดไฟ = หยุดรอคำสั่ง, ไม่เช็ครอบ)</p>
+</div>
+</main>
+<script>
+fetch("fw/SHA256SUMS",{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{for(const l of t.split("\n")){const[h,f]=l.trim().split(/\s+/);if(!f)continue;const id=f.includes("factory")?"sha-f":f.includes("ota")?"sha-o":"";if(id)document.getElementById(id).textContent="SHA-256 "+h}}).catch(()=>{});
+</script>
+</body></html>
