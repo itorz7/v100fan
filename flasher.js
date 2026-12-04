@@ -4,7 +4,7 @@
 // hold BOOT whenever the yellow banner says so — no timing.
 import { ESPLoader, Transport } from "./lib/esptool-js-0.7.1.mjs";
 
-const VER = "1.0.8";
+const VER = "1.0.9";
 const BIN = `fw/fanctl-${VER}-factory.bin`;
 const CONNECT_LIMIT_MS = 180000;
 const $ = (id) => document.getElementById(id);
@@ -180,7 +180,7 @@ async function flashPort(port) {
 // ---------------- Serial monitor
 async function startMonitor(port, reset, afterFlash) {
   await port.open({ baudRate: 115200 });
-  const m = { port, on: true, reader: null, afterFlash, line: "", any: false, ver: "", ap: "", ip: "", join: "" };
+  const m = { port, on: true, reader: null, afterFlash, line: "", any: false, ver: "", ap: "", ip: "", join: "", wire: "", wireUp: [] };
   mon = m;
   setBtns();
   note("— เปิด Serial 115200 —");
@@ -241,11 +241,14 @@ function scan(m, s) {
   m.line = parts.pop().slice(-400);
   for (const l of parts) {
     let k, hit = false;
+    if (/^rst:0x/.test(l)) Object.assign(m, { ver: "", ap: "", ip: "", join: "", wire: "", wireUp: [] });  // new boot: forget the last one
     if (/waiting for download/.test(l)) stage("wait", "บอร์ดยังอยู่โหมดลงโปรแกรม", "<b>ปล่อยปุ่ม BOOT</b> แล้วกดปุ่ม EN บนบอร์ด 1 ที");
     if ((k = /setup Wi-Fi '([^']+)' (up|FAILED)/.exec(l))) m.ap = k[2] === "up" ? k[1] : "", hit = true;
     if ((k = /joining '([^']*)'/.exec(l))) m.join = k[1], hit = true;
     if ((k = /Wi-Fi ok ip (\d+\.\d+\.\d+\.\d+)/.exec(l))) m.ip = k[1], hit = true;
     if ((k = /V100 fan controller (\S+)/.exec(l))) m.ver = k[1], hit = true;
+    if ((k = /wiring G33->LV1 (ok|NOT FOUND)/.exec(l))) m.wire = k[1] === "ok" ? "ok" : "bad", hit = true;
+    if ((k = /wiring pull-up on GPIO ([\d ]+)/.exec(l))) m.wireUp = k[1].trim().split(/\s+/), hit = true;
     if (/Brownout/i.test(l)) { stage("bad", "ไฟเลี้ยงบอร์ดตก (Brownout)", "ลองเสียบพอร์ต USB หลังเครื่อง หรือใช้สายสั้นลง"); continue; }
     if (/Guru Meditation|abort\(\) was called|Backtrace:/.test(l)) { stage("bad", "บอร์ดรีสตาร์ทเพราะโปรแกรมค้าง", "กด <b>คัดลอก log</b> แล้วส่งมาให้ดู"); continue; }
     if (hit && m.ver) running(m);
@@ -255,10 +258,18 @@ function running(m) {
   const old = m.afterFlash && m.ver !== VER;
   let sub;
   if (m.ip) sub = `อยู่ใน Wi-Fi บ้านแล้ว → เปิด <a href="http://${esc(m.ip)}" target="_blank" rel="noopener">http://${esc(m.ip)}</a> หรือ <code>http://v100fan.local</code>`;
-  else if (m.ap) sub = `ถอด USB → เปิด 12 V → ใช้มือถือต่อ Wi-Fi ชื่อ <b>${esc(m.ap)}</b> → เปิด <code>http://192.168.4.1</code> ตั้ง Wi-Fi บ้าน`;
+  else if (m.ap) sub = `ใช้มือถือต่อ Wi-Fi ชื่อ <b>${esc(m.ap)}</b> → เปิด <code>http://192.168.4.1</code> ตั้ง Wi-Fi บ้าน`;
   else if (m.join) sub = `กำลังต่อ Wi-Fi <b>${esc(m.join)}</b>…`;
   else sub = "บอร์ดทำงานแล้ว";
-  stage(old ? "bad" : "ok", old ? `บอร์ดยังเป็น v${m.ver} (ไม่ใช่ v${VER})` : `✓ เฟิร์มแวร์ v${m.ver} ทำงานแล้ว`, sub);
+  // 1.0.9+: boot wiring check (GPIO33 → LV1 of a powered module)
+  if (m.wire === "bad") {
+    const where = m.wireUp.length ? ` · <b>เจอสายโมดูลที่ GPIO ${esc(m.wireUp.join(", "))}</b> → ย้ายสายไปขา 33` : "";
+    stage("bad", `เฟิร์มแวร์ v${m.ver} ทำงาน แต่สายสั่งพัดลมไม่ถึงโมดูล`,
+      `<b>ตรวจสาย: GPIO33 ไม่เจอ LV1 ของโมดูล</b> — สาย GPIO33 → LV1 หลุด / เสียบผิดขา หรือขา LV ของโมดูลไม่ได้ต่อ 3V3 → พัดลม 100% ตลอด${where}<br>${sub}`);
+    return;
+  }
+  const chk = m.wire === "ok" ? "✓ ตรวจสาย GPIO33 → LV1 ผ่าน (ถ้าสั่งปิดแล้วพัดลมยังหมุน: เช็ค GND ESP32 → W2 และสาย HV1 → W3 → เหลือง)<br>" : "";
+  stage(old ? "bad" : "ok", old ? `บอร์ดยังเป็น v${m.ver} (ไม่ใช่ v${VER})` : `✓ เฟิร์มแวร์ v${m.ver} ทำงานแล้ว`, chk + sub);
 }
 
 // ---------------- MD5 (esptool-js compares it with the chip's own MD5 of the flash)
