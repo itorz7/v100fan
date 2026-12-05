@@ -48,7 +48,7 @@ td:first-child{white-space:nowrap}
 </head>
 <body><main>
 <h1>ตัวคุมพัดลม V100</h1>
-<p class="sub">เฟิร์มแวร์ล่าสุด <b id="ver">v1.0.10</b> · ESP32 DevKitC 38 ขา · โมดูล BSS138 · พัดลม Delta PFR0912XHE ×3</p>
+<p class="sub">เฟิร์มแวร์ล่าสุด <b id="ver">v1.0.11</b> · ESP32 DevKitC 38 ขา · โมดูล BSS138 · พัดลม Delta PFR0912XHE ×3</p>
 
 <div class="card">
 <h2><span class="num">1</span>ติดตั้งผ่านสาย USB <span class="mut">(ครั้งแรก หรือเข้าหน้าเว็บบอร์ดไม่ได้)</span></h2>
@@ -77,7 +77,7 @@ td:first-child{white-space:nowrap}
 </figure>
 </div>
 <div class="row">
-<button class="btn" id="go">เริ่มติดตั้ง v1.0.10</button>
+<button class="btn" id="go">เริ่มติดตั้ง v1.0.11</button>
 <button class="btn sec" id="mon">เปิด Serial อย่างเดียว</button>
 <button class="btn sec" id="stop" hidden>หยุด</button>
 </div>
@@ -85,15 +85,15 @@ td:first-child{white-space:nowrap}
 <div class="pgw" id="pgw" hidden><progress id="pg" max="100" value="0"></progress><span id="pgt">0 %</span></div>
 <div class="termbar"><b>Serial</b><span class="mut">ข้อความจากบอร์ด + ขั้นตอนลงโปรแกรม (115200)</span><span class="sp"></span><button class="mini" id="rst" disabled>รีเซ็ตบอร์ด</button><button class="mini" id="cp">คัดลอก log</button><button class="mini" id="clr">ล้าง</button></div>
 <pre class="term" id="term"></pre>
-<p class="mut">ติดตั้งผ่าน USB = ค่าเดิมหาย (Wi-Fi ต้องตั้งใหม่) · ไม่เจอพอร์ต = ลงไดรเวอร์ CP210x หรือ CH340 ตามชิปบนบอร์ด · บูตครั้งแรกมีบรรทัด <code>[E][Preferences…] NOT_FOUND</code> = ปกติ (ยังไม่มีค่าที่บันทึก) · ค้างนานหรือป้ายแดง → กด <b>คัดลอก log</b> ส่งมาได้ · <a class="mut" href="fw/fanctl-1.0.10-factory.bin">ดาวน์โหลด factory.bin</a> (ลงเองด้วย esptool ที่ 0x0)</p>
+<p class="mut">ติดตั้งผ่าน USB = ค่าเดิมหาย (Wi-Fi ต้องตั้งใหม่) · ไม่เจอพอร์ต = ลงไดรเวอร์ CP210x หรือ CH340 ตามชิปบนบอร์ด · บูตครั้งแรกมีบรรทัด <code>[E][Preferences…] NOT_FOUND</code> = ปกติ (ยังไม่มีค่าที่บันทึก) · ค้างนานหรือป้ายแดง → กด <b>คัดลอก log</b> ส่งมาได้ · <a class="mut" href="fw/fanctl-1.0.11-factory.bin">ดาวน์โหลด factory.bin</a> (ลงเองด้วย esptool ที่ 0x0)</p>
 </div>
 
 <div class="card">
 <h2><span class="num">2</span>อัปเดตทาง Wi-Fi <span class="mut">(ไม่ต้องถอดบอร์ด ค่าที่ตั้งไว้อยู่ครบ)</span></h2>
 <ol>
-<li>ดาวน์โหลดไฟล์ → <a class="btn" style="padding:7px 12px;font-size:14px" href="fw/fanctl-1.0.10-ota.bin">fanctl-1.0.10-ota.bin</a></li>
+<li>ดาวน์โหลดไฟล์ → <a class="btn" style="padding:7px 12px;font-size:14px" href="fw/fanctl-1.0.11-ota.bin">fanctl-1.0.11-ota.bin</a></li>
 <li>เปิดหน้าบอร์ด <code>http://v100fan.local</code> (หรือ IP ของบอร์ด) → การ์ด <b>อัปเดตเฟิร์มแวร์</b> → เลือกไฟล์ → <b>อัปโหลด .bin</b> → มีแถบ % → บอร์ดรีบูตเองแล้วขึ้นเวอร์ชันใหม่</li>
-<li>หรือสั่งจากคอม: <pre>curl -F fw=@fanctl-1.0.10-ota.bin http://v100fan.local/api/update</pre></li>
+<li>หรือสั่งจากคอม: <pre>curl -F fw=@fanctl-1.0.11-ota.bin http://v100fan.local/api/update</pre></li>
 </ol>
 <p class="mut">ไฟล์ -factory.bin ก็อัปโหลดทาง Wi-Fi ได้ (บอร์ดตัดส่วนหัวทิ้งเอง) · เวอร์ชันเก่ากว่า 1.0.8 ใช้ได้เฉพาะไฟล์ -ota.bin ผ่านหน้าเว็บบอร์ด · ระหว่างรีบูตพัดลมอาจหมุนแรง 1–2 วินาที แล้วกลับโหมดเดิม</p>
 </div>
@@ -140,11 +140,13 @@ print(fan(speed=60))</pre>
 <div class="card">
 <h2>ไฟล์</h2>
 <table>
-<tr><td><a href="fw/fanctl-1.0.10-factory.bin">fanctl-1.0.10-factory.bin</a></td><td>ลงผ่าน USB ที่ address 0x0 (ปุ่มข้อ 1 ใช้ตัวนี้)<div class="sha" id="sha-f"></div></td></tr>
-<tr><td><a href="fw/fanctl-1.0.10-ota.bin">fanctl-1.0.10-ota.bin</a></td><td>อัปเดตทาง Wi-Fi<div class="sha" id="sha-o"></div></td></tr>
+<tr><td><a href="fw/fanctl-1.0.11-factory.bin">fanctl-1.0.11-factory.bin</a></td><td>ลงผ่าน USB ที่ address 0x0 (ปุ่มข้อ 1 ใช้ตัวนี้)<div class="sha" id="sha-f"></div></td></tr>
+<tr><td><a href="fw/fanctl-1.0.11-ota.bin">fanctl-1.0.11-ota.bin</a></td><td>อัปเดตทาง Wi-Fi<div class="sha" id="sha-o"></div></td></tr>
 <tr><td><a href="fw/rig_temps.py">rig_temps.py</a></td><td>สคริปต์ฝั่ง rig ส่งอุณหภูมิ GPU (nvidia-smi) ทุก 2 วิ</td></tr>
 </table>
-<h3>มีอะไรใหม่ใน 1.0.10</h3>
+<h3>มีอะไรใหม่ใน 1.0.11</h3>
+<p class="mut" style="margin:0 0 6px"><b>สั่งพัดลมผ่านเน็ตได้จากทุกเครื่อง ทุกที่</b>: บอร์ดที่ต่อ Wi-Fi บ้านจะคุยกับ API ของเราเอง <a href="https://fan.aonect.com" style="color:var(--acc)">fan.aonect.com</a> (ไม่ต้องเปิดพอร์ต ไม่ต้องอยู่วงเดียวกัน) · คีย์ของบอร์ดอยู่ในหน้าเว็บบอร์ด การ์ด "สั่งผ่านเน็ต" · สั่งได้ทั้งหน้าเว็บ (มือถือ/คอม) และ <code>curl -H "Authorization: Bearer คีย์" -d speed=60 https://fan.aonect.com/api/fan</code> · ปิดได้ในตั้งค่า → ขั้นสูง · การคุมพัดลมเหมือน 1.0.10 ทุกอย่าง · อัปเดตผ่านหน้าบอร์ด (ota.bin) = Wi-Fi และค่าเดิมอยู่ครบ</p>
+<h3>1.0.10</h3>
 <p class="mut" style="margin:0 0 6px">ตั้งให้ตรงกับพัดลมชุดนี้: <b>สายน้ำเงิน = คุมความเร็ว</b> (เหลือง = วัดรอบ พันเทปเก็บ) และพัดลมรับสัญญาณกลับด้าน → "สัญญาณ PWM กลับขั้ว" เป็น <b>ใช่</b> ตั้งแต่ลงโปรแกรม (กดหยุด = หยุด · 100% = แรงสุด) · ตอนบูตพัดลมไม่กระตุกแรงแล้ว · ต่อ HV ของโมดูลเข้า 5V ของ ESP32 · ถ้า ESP32 ค้าง/ยังไม่แฟลช พัดลมชุดนี้จะหยุด</p>
 <h3>1.0.9</h3>
 <p class="mut" style="margin:0 0 6px">ตรวจสายเองตอนบูต: ดูว่าขา GPIO33 ต่อเข้า LV1 ของโมดูลที่มีไฟ LV จริงไหม ถ้าเสียบผิดขาจะบอกว่าไปอยู่ขาไหน · ผลขึ้นในช่อง Serial ตอนลงเสร็จ และขึ้นเตือนในหน้าเว็บบอร์ด · การคุมพัดลมเหมือน 1.0.8</p>

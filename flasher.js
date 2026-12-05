@@ -4,7 +4,7 @@
 // hold BOOT whenever the yellow banner says so — no timing.
 import { ESPLoader, Transport } from "./lib/esptool-js-0.7.1.mjs";
 
-const VER = "1.0.10";
+const VER = "1.0.11";
 const BIN = `fw/fanctl-${VER}-factory.bin`;
 const CONNECT_LIMIT_MS = 180000;
 const $ = (id) => document.getElementById(id);

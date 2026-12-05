@@ -1,7 +1,7 @@
 {
   "name": "V100 fan controller",
-  "version": "1.0.10",
+  "version": "1.0.11",
   "builds": [
-    { "chipFamily": "ESP32", "parts": [{ "path": "fw/fanctl-1.0.10-factory.bin", "offset": 0 }] }
+    { "chipFamily": "ESP32", "parts": [{ "path": "fw/fanctl-1.0.11-factory.bin", "offset": 0 }] }
   ]
 }
