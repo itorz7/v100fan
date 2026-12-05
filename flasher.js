@@ -4,7 +4,7 @@
 // hold BOOT whenever the yellow banner says so — no timing.
 import { ESPLoader, Transport } from "./lib/esptool-js-0.7.1.mjs";
 
-const VER = "1.0.9";
+const VER = "1.0.10";
 const BIN = `fw/fanctl-${VER}-factory.bin`;
 const CONNECT_LIMIT_MS = 180000;
 const $ = (id) => document.getElementById(id);
@@ -265,10 +265,10 @@ function running(m) {
   if (m.wire === "bad") {
     const where = m.wireUp.length ? ` · <b>เจอสายโมดูลที่ GPIO ${esc(m.wireUp.join(", "))}</b> → ย้ายสายไปขา 33` : "";
     stage("bad", `เฟิร์มแวร์ v${m.ver} ทำงาน แต่สายสั่งพัดลมไม่ถึงโมดูล`,
-      `<b>ตรวจสาย: GPIO33 ไม่เจอ LV1 ของโมดูล</b> — ⚠️ ถ้าตอนนี้ไฟ 12 V ปิดอยู่ (เช่นตอนลงโปรแกรม) ผลนี้ยังเชื่อไม่ได้: ฝั่ง HV ไม่มีไฟ โมดูลจะดึง LV1 ลงครึ่งทาง → เปิด 12 V แล้วกด "รีเซ็ตบอร์ด" ตรวจใหม่ · ถ้าเปิด 12 V แล้วยังขึ้น: สาย GPIO33 → LV1 หลุด หรือขา LV ของโมดูลไม่ได้รับ 3V3${where}<br>${sub}`);
+      `<b>ตรวจสาย: GPIO33 ไม่เจอ LV1 ของโมดูล</b> — ⚠️ ขา HV ของโมดูลต้องมีไฟตอนตรวจ: แบบใหม่ต่อ HV เข้า 5V ของ ESP32 (ถ้ายังต่อ HV เข้า 12V แล้ว 12V ปิดอยู่ ผลนี้เชื่อไม่ได้) → แก้แล้วกด "รีเซ็ตบอร์ด" ตรวจใหม่ · ถ้า HV มีไฟแล้วยังขึ้น: สาย GPIO33 → LV1 หลุด หรือขา LV ของโมดูลไม่ได้รับ 3V3${where}<br>${sub}`);
     return;
   }
-  const chk = m.wire === "ok" ? "✓ ตรวจสาย GPIO33 → LV1 ผ่าน (ถ้าสั่งปิดแล้วพัดลมยังหมุน: เช็ค GND ESP32 → W2 และสาย HV1 → W3 → เหลือง)<br>" : "";
+  const chk = m.wire === "ok" ? "✓ ตรวจสาย GPIO33 → LV1 ผ่าน (สั่งหยุดแล้วพัดลมยังหมุน: เช็คสายน้ำเงิน 3 เส้น → HV1 และค่า \"สัญญาณ PWM กลับขั้ว\" ในหน้าบอร์ด ต้องเป็น ใช่)<br>" : "";
   stage(old ? "bad" : "ok", old ? `บอร์ดยังเป็น v${m.ver} (ไม่ใช่ v${VER})` : `✓ เฟิร์มแวร์ v${m.ver} ทำงานแล้ว`, chk + sub);
 }
 
