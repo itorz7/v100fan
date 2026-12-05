@@ -1,0 +1,16 @@
+# Linux / HiveOS, board on a USB port of this machine (firmware 1.0.12+): copy fan_usb.py to /opt/v100fan/,
+# this file to /etc/systemd/system/, then
+#   systemctl daemon-reload && systemctl enable --now v100fan-usb
+# Sends the card temps over USB every 2 s and passes on "python3 /opt/v100fan/fan_usb.py 60" etc.
+# Use this OR v100fan-temps (Wi-Fi), one is enough.
+[Unit]
+Description=V100 fan controller over USB: card temps + commands
+After=multi-user.target
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/v100fan/fan_usb.py run
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
