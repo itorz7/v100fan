@@ -4,8 +4,10 @@
 // hold BOOT whenever the yellow banner says so — no timing.
 import { ESPLoader, Transport } from "./lib/esptool-js-0.7.1.mjs";
 
-const VER = "1.0.13";
-const BIN = `fw/fanctl-${VER}-factory.bin`;
+const VQ = new URLSearchParams(location.search).get("v");
+const VER = VQ === "1.0.10" ? "1.0.10" : "1.0.13";  // ?v=1.0.10 = the old firmware, to compare on the real fans
+const BIN = VER === "1.0.13" ? `fw/fanctl-${VER}-factory.bin` : `fw/old/fanctl-${VER}-factory.bin`;
+if (VER !== "1.0.13") addEventListener("DOMContentLoaded", () => { for (const [id, t] of [["go", "เริ่มติดตั้ง v" + VER], ["ver", "v" + VER + " (เวอร์ชันเก่า)"]]) { const e = document.getElementById(id); if (e) e.textContent = t; } });
 const CONNECT_LIMIT_MS = 180000;
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
